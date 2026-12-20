@@ -12,6 +12,7 @@ from vibe.core.agents._migration import (
     migrate_agent_profile_config,
 )
 from vibe.core.config._defaults import SHELL_TOOLS
+from vibe.core.paths import VIBE_HOME
 
 # A post_agent hook's `match = "main"` selects the user's agent, whatever its mode,
 # so no agent profile may take that name.
@@ -25,6 +26,7 @@ class BuiltinAgentName(StrEnum):
     AUTO_APPROVE = "auto-approve"
     EXPLORE = "explore"
     LEAN = "lean"
+    TEACH = "teach"
 
 
 @dataclass(frozen=True)
@@ -176,6 +178,40 @@ LEAN = AgentProfile(
     },
 )
 
+
+def _teach_overrides() -> dict[str, Any]:
+    notes_patterns = [str(VIBE_HOME.path / "teach" / "*"), "*/.vibe/teach/*.md"]
+    return {
+        "system_prompt_id": "teach",
+        "enabled_tools": [
+            "ask_user_question",
+            "edit",
+            "grep",
+            "read_file",
+            "web_fetch",
+            "web_search",
+            "write_file",
+        ],
+        "tools": {
+            "web_fetch": {"permission": "always"},
+            "web_search": {"permission": "always"},
+            "read_file": {"allowlist": notes_patterns},
+            "edit": {"permission": "never", "allowlist": notes_patterns},
+            "write_file": {"permission": "never", "allowlist": notes_patterns},
+        },
+    }
+
+
+TEACH = AgentProfile(
+    BuiltinAgentName.TEACH,
+    "Teach",
+    "Pedagogical, read-only agent that explains code and concepts for guided"
+    " learning without editing files, running commands, or delegating to"
+    " subagents",
+    AgentSafety.SAFE,
+    overrides=_teach_overrides(),
+)
+
 BUILTIN_AGENTS: dict[str, AgentProfile] = {
     BuiltinAgentName.ASK: ASK,
     BuiltinAgentName.ACCEPT_EDITS: ACCEPT_EDITS,
@@ -183,6 +219,7 @@ BUILTIN_AGENTS: dict[str, AgentProfile] = {
     BuiltinAgentName.AUTO_APPROVE: AUTO_APPROVE,
     BuiltinAgentName.EXPLORE: EXPLORE,
     BuiltinAgentName.LEAN: LEAN,
+    BuiltinAgentName.TEACH: TEACH,
 }
 
 # Builtin agents dropped from the product, mapped to the agent a config that still

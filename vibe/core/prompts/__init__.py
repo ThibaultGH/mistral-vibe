@@ -26,6 +26,7 @@ class SystemPrompt(Prompt):
     TESTS = auto()
     LEAN = auto()
     MINIMAL = auto()
+    TEACH = auto()
 
 
 class UtilityPrompt(Prompt):

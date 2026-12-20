@@ -1042,7 +1042,7 @@ class VibeConfigSchema(ConfigSchema):  # noqa: PLR0904 - the effective config re
         default=BuiltinAgentName.ACCEPT_EDITS,
         description=(
             "Agent profile to use when no --agent flag is passed. "
-            "Builtin: ask, accept-edits, smart-approve, auto-approve. "
+            "Builtin: ask, accept-edits, smart-approve, auto-approve, teach. "
             "Applies in both interactive and programmatic (-p/--prompt) mode."
         ),
     )

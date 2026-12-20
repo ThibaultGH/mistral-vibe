@@ -554,10 +554,10 @@ installed_agents = ["lean"]
 
 # Agent profile to use when --agent is not passed
 # (default: "accept-edits"). Valid values: "ask", "accept-edits",
-# "auto-approve", "lean" (only when listed in installed_agents), or any
-# custom agent name from ~/.vibe/agents/ or .vibe/agents/. Subagents
-# (e.g. "explore") are rejected. Applies in both interactive and programmatic
-# (-p/--prompt) mode.
+# "auto-approve", "teach" (read-only tutor), "lean" (only when listed in
+# installed_agents), or any custom agent name from ~/.vibe/agents/ or
+# .vibe/agents/. Subagents (e.g. "explore") are rejected. Applies in both
+# interactive and programmatic (-p/--prompt) mode.
 default_agent = "ask"
 ```
 
@@ -1161,6 +1161,10 @@ There are two kinds of agents:
 - **ask**: Requests approval for tool executions
 - **accept-edits**: Default agent; auto-approves file edits but asks for other tools
 - **auto-approve**: Auto-approves all tool calls
+- **teach**: Pedagogical, read-only tutor. Explains code and concepts for guided
+  learning (Socratic method, one step at a time) without editing files or running
+  commands; only lesson notes may be written, under `.vibe/teach/*.md` in the
+  project or `~/.vibe/teach/`
 - **lean**: Specialized Lean 4 proof assistant. Not available by default — must be
   installed with `/leanstall` (removed with `/unleanstall`). Use `--agent lean
   --auto-approve` or `--agent lean --yolo` to run Lean mode without tool prompts.

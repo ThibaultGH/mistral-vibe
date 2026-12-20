@@ -10,6 +10,7 @@ import tomli_w
 from tests.conftest import ConfigBuilder, OrchestratorLoader, get_base_config
 from vibe.app_server import _runtime as runtime_module
 from vibe.core.agents.manager import AgentManager
+from vibe.core.agents.models import TEACH
 from vibe.core.agents.registry import apply_profile_overrides
 from vibe.core.config import VibeConfigSchema, build_default_orchestrator
 from vibe.core.config.builder import InvalidConfigError
@@ -89,6 +90,36 @@ def test_explore_profile_restricts_tools_and_prompt(
     assert delta["enabled_tools"] == [[], ["grep", "read_file", "skill"]]
     assert delta["system_prompt_id"][1] == "explore"
     assert set(delta) == {"enabled_tools", "system_prompt_id"}
+
+
+def test_teach_profile_restricts_tools_to_teaching(
+    orchestrator: ConfigOrchestrator[VibeConfigSchema], base: dict[str, Any]
+) -> None:
+    notes = TEACH.overrides["tools"]["write_file"]["allowlist"]
+    delta = _merged_delta(orchestrator, base, "teach")
+    assert delta == {
+        "enabled_tools": [
+            [],
+            [
+                "ask_user_question",
+                "edit",
+                "grep",
+                "read_file",
+                "web_fetch",
+                "web_search",
+                "write_file",
+            ],
+        ],
+        "system_prompt_id": [delta["system_prompt_id"][0], "teach"],
+        "tools/edit": ["__MISSING__", {"permission": "never", "allowlist": notes}],
+        "tools/read_file": ["__MISSING__", {"allowlist": notes}],
+        "tools/web_fetch": ["__MISSING__", {"permission": "always"}],
+        "tools/web_search": ["__MISSING__", {"permission": "always"}],
+        "tools/write_file": [
+            "__MISSING__",
+            {"permission": "never", "allowlist": notes},
+        ],
+    }
 
 
 @pytest.mark.parametrize(
